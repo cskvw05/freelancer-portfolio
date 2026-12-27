@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PulseBoard — SaaS Analytics &amp; AI Admin Dashboard</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --sidebar: #0b1120;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #4f46e5;
+      --accent-soft: #eef2ff;
+      --green: #059669;
+      --green-soft: #ecfdf5;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Inter, system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
+    aside {
+      width: 224px; background: var(--sidebar); color: #cbd5e1; padding: 20px 16px;
+      display: flex; flex-direction: column; justify-content: space-between; flex-shrink: 0;
+    }
+    .logo { display: flex; align-items: center; gap: 10px; color: #fff; font-weight: 800; font-size: 1.08rem; margin-bottom: 26px; }
+    .logo-mark {
+      width: 30px; height: 30px; border-radius: 9px;
+      background: linear-gradient(135deg, #6366f1, #06b6d4);
+      display: grid; place-items: center; font-weight: 900; color: #fff; font-size: 0.92rem;
+    }
+    .nav-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: #64748b; margin: 14px 10px 6px; }
+    .nav-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 9px 11px; border-radius: 9px; font-size: 0.88rem; margin-bottom: 3px; cursor: pointer;
+    }
+    .nav-item.active { background: rgba(99,102,241,0.18); color: #fff; font-weight: 600; }
+    .pill-mini { background: #1e293b; color: #94a3b8; font-size: 0.72rem; padding: 2px 7px; border-radius: 999px; }
+    .ai-box {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px; padding: 12px; font-size: 0.78rem; color: #e2e8f0;
+    }
+    .ai-box strong { color: #a5b4fc; display: block; margin-bottom: 4px; }
+    main { flex: 1; padding: 22px 26px; overflow: hidden; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+    .topbar h1 { font-size: 1.35rem; letter-spacing: -0.02em; }
+    .topbar p { font-size: 0.84rem; color: var(--muted); }
+    .controls { display: flex; align-items: center; gap: 10px; }
+    .seg {
+      display: inline-flex; background: #e2e8f0; padding: 3px; border-radius: 10px; gap: 2px;
+    }
+    .seg button {
+      border: 0; background: transparent; padding: 6px 12px; border-radius: 8px;
+      font-size: 0.8rem; font-weight: 600; color: #475569; cursor: pointer;
+    }
+    .seg button.active { background: #fff; color: var(--text); box-shadow: 0 1px 2px rgba(15,23,42,0.08); }
+    .btn-primary {
+      background: var(--accent); color: #fff; border: 0; padding: 8px 14px;
+      border-radius: 10px; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+    }
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 16px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 16px 18px; box-shadow: 0 1px 3px rgba(15,23,42,0.03);
+    }
+    .kpi-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; color: var(--muted); margin-bottom: 8px; }
+    .kpi-val { font-size: 1.55rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 4px; }
+    .delta { font-size: 0.76rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; }
+    .up { background: var(--green-soft); color: var(--green); }
+    .warn { background: var(--amber-soft); color: var(--amber); }
+    .mid-grid { display: grid; grid-template-columns: 1.65fr 1fr; gap: 14px; margin-bottom: 16px; }
+    .card-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .card-title h2 { font-size: 0.96rem; font-weight: 700; }
+    .card-title span { font-size: 0.78rem; color: var(--muted); }
+    svg { width: 100%; display: block; }
+    .channel { margin-bottom: 12px; }
+    .channel-row { display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 5px; }
+    .bar-bg { height: 8px; background: #eef2f6; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th { text-align: left; font-size: 0.74rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    td { padding: 10px; border-bottom: 1px solid #f1f5f9; }
+    .status { font-size: 0.74rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; display: inline-block; }
+    .s-paid { background: var(--green-soft); color: var(--green); }
+    .s-pending { background: var(--amber-soft); color: var(--amber); }
+    .s-active { background: var(--accent-soft); color: var(--accent); }
+    .ai-strip {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: linear-gradient(90deg, #eef2ff 0%, #f0f9ff 100%);
+      border: 1px solid #c7d2fe; border-radius: 12px; padding: 10px 14px; font-size: 0.82rem; margin-bottom: 14px;
+    }
+    .ai-strip strong { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <aside>
+    <div>
+      <div class="logo"><div class="logo-mark">B</div> PulseBoard</div>
+      <div class="nav-label">Workspace</div>
+      <div class="nav-item active">Overview</div>
+      <div class="nav-item">Revenue &amp; MRR <span class="pill-mini">Live</span></div>
+      <div class="nav-item">Customers <span class="pill-mini">2.4k</span></div>
+      <div class="nav-item">Orders &amp; Billing</div>
+      <div class="nav-item">Reports</div>
+      <div class="nav-label">AI &amp; System</div>
+      <div class="nav-item">AI Analyst <span class="pill-mini">New</span></div>
+      <div class="nav-item">Integrations</div>
+      <div class="nav-item">Settings</div>
+    </div>
+    <div class="ai-box">
+      <strong>✦ Built with BoardUI Style</strong>
+      React + Tailwind dashboard kit with data tables, KPI cards &amp; AI workflows.
+    </div>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <div>
+        <h1>SaaS Analytics Overview</h1>
+        <p>Real-time revenue, subscriptions, conversion funnels, and AI-assisted insights</p>
+      </div>
+      <div class="controls">
+        <div class="seg" id="rangeSeg">
+          <button data-r="7D">7D</button>
+          <button class="active" data-r="30D">30D</button>
+          <button data-r="90D">90D</button>
+        </div>
+        <button class="btn-primary">+ Export Report</button>
+      </div>
+    </div>
+
+    <div class="ai-strip">
+      <span><strong>✦ AI Summary:</strong> Monthly Recurring Revenue grew <strong>+18.4%</strong> over the last 30 days, led by Enterprise renewals and self-serve Pro upgrades.</span>
+      <span style="color:#4f46e5;font-weight:700;cursor:pointer;">Ask AI →</span>
+    </div>
+
+    <section class="kpis">
+      <div class="card">
+        <div class="kpi-top"><span>Monthly Revenue (MRR)</span><span class="delta up">+18.4%</span></div>
+        <div class="kpi-val" id="kMrr">$48,920</div>
+        <div style="font-size:.76rem;color:#64748b;">vs $41,310 last period</div>
+      </div>
+      <div class="card">
+        <div class="kpi-top"><span>Active Customers</span><span class="delta up">+11.2%</span></div>
+        <div class="kpi-val" id="kUsers">2,418</div>
+        <div style="font-size:.76rem;color:#64748b;">+244 new workspaces</div>
+      </div>
+      <div class="card">
+        <div class="kpi-top"><span>Net Retention Rate</span><span class="delta up">+3.1%</span></div>
+        <div class="kpi-val">114.6%</div>
+        <div style="font-size:.76rem;color:#64748b;">Healthy expansion pace</div>
+      </div>
+      <div class="card">
+        <div class="kpi-top"><span>Avg. Churn Rate</span><span class="delta warn">-0.4%</span></div>
+        <div class="kpi-val">1.8%</div>
+        <div style="font-size:.76rem;color:#64748b;">Down from 2.2%</div>
+      </div>
+    </section>
+
+    <section class="mid-grid">
+      <div class="card">
+        <div class="card-title">
+          <h2>Revenue Growth Trend</h2>
+          <span>USD · Updated 2 mins ago</span>
+        </div>
+        <svg viewBox="0 0 600 175" height="175" aria-label="Revenue trend chart">
+          <defs>
+            <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#4f46e5" stop-opacity="0.28"/>
+              <stop offset="100%" stop-color="#4f46e5" stop-opacity="0.01"/>
+            </linearGradient>
+          </defs>
+          <g stroke="#e2e8f0" stroke-dasharray="4 4">
+            <line x1="0" y1="25" x2="600" y2="25"/>
+            <line x1="0" y1="70" x2="600" y2="70"/>
+            <line x1="0" y1="115" x2="600" y2="115"/>
+            <line x1="0" y1="155" x2="600" y2="155"/>
+          </g>
+          <path d="M 0 132 C 60 120, 90 125, 140 98 C 190 70, 230 92, 285 68 C 340 44, 385 62, 440 42 C 495 22, 540 34, 600 16 L 600 155 L 0 155 Z" fill="url(#areaGrad)"/>
+          <path d="M 0 132 C 60 120, 90 125, 140 98 C 190 70, 230 92, 285 68 C 340 44, 385 62, 440 42 C 495 22, 540 34, 600 16" fill="none" stroke="#4f46e5" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="285" cy="68" r="4.5" fill="#fff" stroke="#4f46e5" stroke-width="2.5"/>
+          <circle cx="440" cy="42" r="4.5" fill="#fff" stroke="#4f46e5" stroke-width="2.5"/>
+          <circle cx="600" cy="16" r="5" fill="#4f46e5"/>
+          <g fill="#64748b" font-size="11">
+            <text x="4" y="171">Week 1</text>
+            <text x="140" y="171">Week 2</text>
+            <text x="285" y="171">Week 3</text>
+            <text x="435" y="171">Week 4</text>
+            <text x="556" y="171">Today</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <h2>Acquisition Channels</h2>
+          <span>Share of Signups</span>
+        </div>
+        <div class="channel">
+          <div class="channel-row"><strong>Organic Search / SEO</strong><span>44%</span></div>
+          <div class="bar-bg"><div class="bar-fill" style="width:44%;background:#4f46e5;"></div></div>
+        </div>
+        <div class="channel">
+          <div class="channel-row"><strong>Partner Referrals</strong><span>26%</span></div>
+          <div class="bar-bg"><div class="bar-fill" style="width:26%;background:#0ea5e9;"></div></div>
+        </div>
+        <div class="channel">
+          <div class="channel-row"><strong>Paid Social &amp; Ads</strong><span>19%</span></div>
+          <div class="bar-bg"><div class="bar-fill" style="width:19%;background:#10b981;"></div></div>
+        </div>
+        <div class="channel">
+          <div class="channel-row"><strong>Direct &amp; Community</strong><span>11%</span></div>
+          <div class="bar-bg"><div class="bar-fill" style="width:11%;background:#f59e0b;"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-title">
+        <h2>Recent Client Subscriptions &amp; Invoices</h2>
+        <span>Showing latest 4 records</span>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Account</th><th>Plan</th><th>Billing</th><th>Amount</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Northstar Retail Ltd</strong></td><td>Enterprise</td><td>Annual</td><td>$4,800</td><td><span class="status s-paid">Paid</span></td></tr>
+          <tr><td><strong>KiteLabs Health</strong></td><td>Pro Team</td><td>Monthly</td><td>$390</td><td><span class="status s-active">Active</span></td></tr>
+          <tr><td><strong>Apex Logistics UK</strong></td><td>Enterprise</td><td>Annual</td><td>$3,600</td><td><span class="status s-pending">Pending</span></td></tr>
+          <tr><td><strong>CloudMint Studio</strong></td><td>Growth</td><td>Monthly</td><td>$149</td><td><span class="status s-paid">Paid</span></td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+  <script>
+    const map = { "7D": ["$12,480", "2,418"], "30D": ["$48,920", "2,418"], "90D": ["$142,600", "2,190"] };
+    document.getElementById("rangeSeg").addEventListener("click", e => {
+      if (!e.target.dataset.r) return;
+      document.querySelectorAll("#rangeSeg button").forEach(b => b.classList.remove("active"));
+      e.target.classList.add("active");
+      document.getElementById("kMrr").textContent = map[e.target.dataset.r][0];
+      document.getElementById("kUsers").textContent = map[e.target.dataset.r][1];
+    });
+  </script>
+</body>
+</html>
